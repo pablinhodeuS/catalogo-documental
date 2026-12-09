@@ -1,67 +1,87 @@
+
 name: CI - Catalogo documental
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
 
 jobs:
   validar-construir-probar:
+    name: Validar, construir y probar
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
+      # 1. Obtener el codigo del repositorio
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
+      # 2. Preparar las variables de entorno
       - name: Preparar entorno
         run: cp .env.example .env
 
+      # 3. Validar la configuracion Docker
       - name: Validar Docker Compose
         run: docker compose config
 
+      # 4. Construir las imagenes
       - name: Construir imagenes
         run: docker compose build
 
+      # 5. Iniciar los servicios
       - name: Iniciar servicios
         run: docker compose up -d --wait --wait-timeout 180
 
+      # 6. Ejecutar pruebas funcionales
       - name: Probar endpoints
+        shell: bash
         run: |
-          set -eu
-          BASE=http://127.0.0.1:8080
+          set -euo pipefail
 
-          curl -fsS "$BASE/" > /dev/null
-          echo "Frontend disponible"
+          BASE_URL="http://127.0.0.1:8080"
 
-          curl -fsS "$BASE/health" > /tmp/health.json
+          echo "Verificando frontend..."
+          curl -fsS "$BASE_URL/" -o /dev/null
+          echo "Frontend disponible correctamente."
+
+          echo "Verificando estado de la API..."
+          curl -fsS "$BASE_URL/health" -o /tmp/health.json
           jq -e '.status == "ok"' /tmp/health.json
 
-          curl -fsS "$BASE/api/documentos" > /tmp/documentos.json
+          echo "Verificando catalogo completo..."
+          curl -fsS "$BASE_URL/api/documentos" -o /tmp/documentos.json
           jq -e '.total == 8 and (.documentos | length == 8)' /tmp/documentos.json
 
-          curl -fsS "$BASE/api/documentos?categoria=Normativa" > /tmp/categoria.json
-          jq -e '.total == 2 and (.documentos | length == 2 and all(.[]; .categoria == "Normativa"))' /tmp/categoria.json
+          echo "Verificando filtro por categoria..."
+          curl -fsS "$BASE_URL/api/documentos?categoria=Normativa" -o /tmp/categoria.json
+          jq -e '.total == 2 and (.documentos | length == 2) and (.documentos | all(.[]; .categoria == "Normativa"))' /tmp/categoria.json
 
-          curl -fsS "$BASE/api/documentos?buscar=DOC-001" > /tmp/busqueda.json
+          echo "Verificando busqueda por codigo..."
+          curl -fsS "$BASE_URL/api/documentos?buscar=DOC-001" -o /tmp/busqueda.json
           jq -e '.total == 1 and .documentos[0].codigo == "DOC-001"' /tmp/busqueda.json
 
           echo "Todas las pruebas funcionales finalizaron correctamente."
 
+      # 7. Simular el proceso de despliegue
       - name: Deploy simulado
         run: |
           echo "Validaciones satisfactorias."
           echo "Comando propuesto: docker compose up -d --build"
           echo "SIMULACION: sin publicacion en servidores externos."
 
+      # 8. Obtener registros para diagnostico
       - name: Logs de diagnostico
         if: always()
-        run: docker compose logs --no-color
+        run: docker compose logs --no-color || true
 
+      # 9. Limpiar el entorno de pruebas
       - name: Limpieza
         if: always()
-        run: docker compose down
+        run: docker compose down --remove-orphans || true
