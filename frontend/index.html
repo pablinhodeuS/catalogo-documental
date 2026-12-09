@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Digital de Documentos Administrativos</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <span class="subtitle">UNIDAD ADMINISTRATIVA</span>
+            <h1>Catálogo Digital de Documentos Administrativos</h1>
+            <p>Consulta centralizada de documentos y versiones.</p>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="dashboard">
+            <article class="card">
+                <span>Estado de la API</span>
+                <h2 id="estado-api">Verificando...</h2>
+            </article>
+
+            <article class="card">
+                <span>Documentos encontrados</span>
+                <h2 id="total">0</h2>
+            </article>
+
+            <article class="card">
+                <span>Entorno de ejecución</span>
+                <h2>Local</h2>
+            </article>
+        </section>
+
+        <section class="catalogo">
+            <h2>Catálogo de documentos</h2>
+
+            <div class="filtros">
+                <input type="search" id="buscar"
+                    placeholder="Buscar por nombre o código">
+
+                <select id="categoria">
+                    <option value="">Todas las categorías</option>
+                    <option value="Normativa">Normativa</option>
+                    <option value="Procedimientos">Procedimientos</option>
+                    <option value="Formularios">Formularios</option>
+                    <option value="Manuales">Manuales</option>
+                    <option value="Informes">Informes</option>
+                </select>
+
+                <button id="actualizar">Actualizar</button>
+            </div>
+
+            <p id="mensaje" role="status"></p>
+
+            <div class="tabla-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Documento</th>
+                            <th>Categoría</th>
+                            <th>Versión</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="documentos"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        Proyecto DevOps | Semana 6 | Datos simulados
+    </footer>
+
+</body>
+</html>

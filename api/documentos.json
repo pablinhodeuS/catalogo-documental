@@ -1,0 +1,67 @@
+
+[
+    {
+        "id": 1,
+        "codigo": "DOC-001",
+        "nombre": "Reglamento Interno",
+        "categoria": "Normativa",
+        "version": "2.0",
+        "estado": "Vigente"
+    },
+    {
+        "id": 2,
+        "codigo": "DOC-002",
+        "nombre": "Procedimiento de Compras",
+        "categoria": "Procedimientos",
+        "version": "1.2",
+        "estado": "Vigente"
+    },
+    {
+        "id": 3,
+        "codigo": "DOC-003",
+        "nombre": "Solicitud de Vacaciones",
+        "categoria": "Formularios",
+        "version": "1.0",
+        "estado": "Vigente"
+    },
+    {
+        "id": 4,
+        "codigo": "DOC-004",
+        "nombre": "Manual Administrativo",
+        "categoria": "Manuales",
+        "version": "3.0",
+        "estado": "Vigente"
+    },
+    {
+        "id": 5,
+        "codigo": "DOC-005",
+        "nombre": "Informe de Gestión Mensual",
+        "categoria": "Informes",
+        "version": "1.1",
+        "estado": "En revisión"
+    },
+    {
+        "id": 6,
+        "codigo": "DOC-006",
+        "nombre": "Procedimiento de Control Documental",
+        "categoria": "Procedimientos",
+        "version": "2.1",
+        "estado": "Vigente"
+    },
+    {
+        "id": 7,
+        "codigo": "DOC-007",
+        "nombre": "Solicitud de Materiales",
+        "categoria": "Formularios",
+        "version": "1.0",
+        "estado": "Vigente"
+    },
+    {
+        "id": 8,
+        "codigo": "DOC-008",
+        "nombre": "Política de Seguridad de la Información",
+        "categoria": "Normativa",
+        "version": "1.3",
+        "estado": "Vigente"
+    }
+]
