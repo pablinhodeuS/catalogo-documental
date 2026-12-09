@@ -1,0 +1,67 @@
+name: CI - Catalogo documental
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validar-construir-probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Preparar entorno
+        run: cp .env.example .env
+
+      - name: Validar Docker Compose
+        run: docker compose config
+
+      - name: Construir imagenes
+        run: docker compose build
+
+      - name: Iniciar servicios
+        run: docker compose up -d --wait --wait-timeout 180
+
+      - name: Probar endpoints
+        run: |
+          set -eu
+          BASE=http://127.0.0.1:8080
+
+          curl -fsS "$BASE/" > /dev/null
+          echo "Frontend disponible"
+
+          curl -fsS "$BASE/health" > /tmp/health.json
+          jq -e '.status == "ok"' /tmp/health.json
+
+          curl -fsS "$BASE/api/documentos" > /tmp/documentos.json
+          jq -e '.total == 8 and (.documentos | length == 8)' /tmp/documentos.json
+
+          curl -fsS "$BASE/api/documentos?categoria=Normativa" > /tmp/categoria.json
+          jq -e '.total == 2 and (.documentos | length == 2 and all(.[]; .categoria == "Normativa"))' /tmp/categoria.json
+
+          curl -fsS "$BASE/api/documentos?buscar=DOC-001" > /tmp/busqueda.json
+          jq -e '.total == 1 and .documentos[0].codigo == "DOC-001"' /tmp/busqueda.json
+
+          echo "Todas las pruebas funcionales finalizaron correctamente."
+
+      - name: Deploy simulado
+        run: |
+          echo "Validaciones satisfactorias."
+          echo "Comando propuesto: docker compose up -d --build"
+          echo "SIMULACION: sin publicacion en servidores externos."
+
+      - name: Logs de diagnostico
+        if: always()
+        run: docker compose logs --no-color
+
+      - name: Limpieza
+        if: always()
+        run: docker compose down
